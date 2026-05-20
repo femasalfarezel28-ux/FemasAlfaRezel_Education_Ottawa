@@ -809,9 +809,10 @@
         /* ===== CHATBOT ===== */
         .chat-toggle {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 50px;
+            top: 50%;
+            margin-top: 50px;
+            right: 12px;
+            width: 44px;
             height: 50px;
             border-radius: 50%;
             background: linear-gradient(135deg, #8b5cf6, #6d28d9);
@@ -833,8 +834,9 @@
 
         .chatbot {
             position: fixed;
-            bottom: 80px;
-            right: 20px;
+            top: 50%;
+            margin-top: -220px;
+            right: 70px;
             width: 340px;
             max-height: 440px;
             background: rgba(16, 18, 28, .96);
@@ -1482,6 +1484,81 @@
             return 'other';
         }
 
+        // Image Mapping
+        const PICS = {
+            kindergarten: 'https://images.unsplash.com/photo-1587691592099-24045742c181?auto=format&fit=crop&w=400&q=80',
+            elementary: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=400&q=80',
+            middle: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=400&q=80',
+            high: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=400&q=80',
+            university: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=400&q=80',
+            other: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=400&q=80'
+        };
+
+        // Operating Hours Logic
+        const OPERATING_HOURS = {
+            kindergarten: { hours: '07:30 – 16:00', days: 'Senin – Jumat', note: 'Jam layanan day-care mungkin berbeda' },
+            elementary: { hours: '08:00 – 15:30', days: 'Senin – Jumat', note: 'Sesuai kalender akademik' },
+            middle: { hours: '08:00 – 15:45', days: 'Senin – Jumat', note: 'Sesuai kalender akademik' },
+            high: { hours: '08:30 – 16:00', days: 'Senin – Jumat', note: 'Sesuai kalender akademik' },
+            university: { hours: '07:00 – 22:00', days: 'Senin – Sabtu', note: 'Perpustakaan buka hingga malam' },
+            other: { hours: '09:00 – 17:00', days: 'Senin – Jumat', note: 'Jam bervariasi' }
+        };
+
+        function getStatusNow(cat) {
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            const day = now.getDay();
+            const oh = OPERATING_HOURS[cat];
+            if (!oh) return { open: false, text: 'Tidak diketahui' };
+
+            const [openH, openM] = oh.hours.split('–')[0].trim().split(':').map(Number);
+            const [closeH, closeM] = oh.hours.split('–')[1].trim().split(':').map(Number);
+            const nowMin = hour * 60 + minute;
+            const openMin = openH * 60 + openM;
+            const closeMin = closeH * 60 + closeM;
+
+            let isWeekday = day >= 1 && day <= 5;
+            let isSaturday = day === 6;
+
+            let isOpen = false;
+            if (oh.days === 'Setiap Hari') {
+                isOpen = nowMin >= openMin && nowMin < closeMin;
+            } else if (oh.days.includes('Sabtu') && isSaturday) {
+                isOpen = nowMin >= openMin && nowMin < closeMin;
+            } else if (isWeekday) {
+                isOpen = nowMin >= openMin && nowMin < closeMin;
+            }
+
+            return {
+                open: isOpen,
+                text: isOpen ? '🟢 Sedang Buka' : '🔴 Sedang Tutup',
+                hours: oh.hours,
+                days: oh.days
+            };
+        }
+
+        window.setRouteDest = function(idx) {
+            const rp = document.getElementById('route-panel');
+            rp.classList.add('open');
+            const rd = document.getElementById('route-dest');
+            
+            if (rd.children.length <= 1) {
+                allFeatures.forEach((f, i) => {
+                    if(f.properties.name) {
+                        const opt = document.createElement('option');
+                        opt.value = i;
+                        opt.innerText = f.properties.name;
+                        rd.appendChild(opt);
+                    }
+                });
+            }
+            
+            rd.value = idx;
+            rd.dispatchEvent(new Event('change'));
+        };
+
+
         // Global State
         let map, allFeatures = [], layers = {}, groups = {}, geoMarker = null;
         let history = JSON.parse(localStorage.getItem('gis_history') || '[]');
@@ -1578,17 +1655,39 @@
         function buildPopup(props, idx, cat) {
             const isBM = bookmarks.find(b => b.id === props.osm_id);
             const title = props.name || 'Unnamed Facility';
+            const status = getStatusNow(cat);
+            const statusColor = status.open ? '#34d399' : '#ef4444';
+            const imgUrl = PICS[cat] || PICS.other;
+
             return `
+        <div style="margin:-15px -15px 15px -15px;">
+            <img src="${imgUrl}" style="width:100%; height:140px; object-fit:cover; border-radius:12px 12px 0 0;">
+        </div>
         <div class="popup-title"><i class="fa-solid ${CATS[cat].icon}"></i> ${title}</div>
         <span class="popup-cat-badge" style="background:${CATS[cat].color}22;color:${CATS[cat].color}">${CATS[cat].label}</span>
-        <table class="popup-table" style="margin-top:8px">
-            <tr><td>Category</td><td>${props.amenity || 'N/A'}</td></tr>
+        
+        <div class="popup-hours" style="background:rgba(255,255,255,0.03); border-radius:8px; padding:10px; margin-top:12px; border:1px solid rgba(255,255,255,0.05);">
+            <div class="popup-hours-status" style="color:${statusColor};font-weight:600;font-size:12px;margin-bottom:4px">${status.text}</div>
+            <div style="font-size:11px;color:#8b8fa3">🕐 Jam: <b style="color:#e2e4eb">${status.hours}</b></div>
+            <div style="font-size:11px;color:#8b8fa3">📅 Hari: <b style="color:#e2e4eb">${status.days}</b></div>
+        </div>
+
+        <table class="popup-table" style="margin-top:12px">
+            <tr><td>Kategori</td><td>${props.amenity || 'N/A'}</td></tr>
             <tr><td>ISCED</td><td>${props.isced_level || 'N/A'}</td></tr>
-            <tr><td>OSM ID</td><td>${props.osm_id || 'N/A'}</td></tr>
         </table>
-        <div class="popup-links">
-            <button onclick="toggleBookmark(${idx}, '${props.osm_id}')" class="popup-link-btn search">
-                <i class="fa-solid fa-bookmark"></i> ${isBM ? I18N[currentLang].removeBtn : I18N[currentLang].saveBtn}
+        <div class="popup-links" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:12px;">
+            <a href="https://www.google.com/search?q=${encodeURIComponent(title + ' Ottawa official website')}" target="_blank" class="popup-link-btn" style="background:rgba(59, 130, 246, 0.1); color:#3b82f6; flex:1; text-align:center;">
+                <i class="fa-solid fa-globe"></i> Web
+            </a>
+            <a href="https://www.google.com/maps/search/${encodeURIComponent(title + ' Ottawa')}" target="_blank" class="popup-link-btn" style="background:rgba(16, 185, 129, 0.1); color:#10b981; flex:1; text-align:center;">
+                <i class="fa-solid fa-map-location-dot"></i> Maps
+            </a>
+            <button onclick="setRouteDest(${idx})" class="popup-link-btn" style="background:rgba(139, 92, 246, 0.1); color:#8b5cf6; flex:1;">
+                <i class="fa-solid fa-route"></i> Rute
+            </button>
+            <button onclick="toggleBookmark(${idx}, '${props.osm_id}')" class="popup-link-btn" style="flex:1;">
+                <i class="fa-solid fa-bookmark"></i> ${isBM ? 'Hapus' : 'Simpan'}
             </button>
         </div>
     `;
