@@ -809,12 +809,11 @@
         /* ===== CHATBOT ===== */
         .chat-toggle {
             position: fixed;
-            top: 50%;
-            margin-top: 50px;
-            right: 12px;
-            width: 44px;
+            bottom: 76px;
+            right: 16px;
+            width: 50px;
             height: 50px;
-            border-radius: 50%;
+            border-radius: 16px;
             background: linear-gradient(135deg, #8b5cf6, #6d28d9);
             border: none;
             color: #fff;
@@ -824,34 +823,55 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 6px 24px rgba(139, 92, 246, .4);
-            transition: all .3s
+            box-shadow: 0 6px 24px rgba(139, 92, 246, .5);
+            transition: all .3s;
+            animation: chat-glow 3s ease infinite
         }
 
-        .chat-toggle:hover {
-            transform: scale(1.1)
+        @keyframes chat-glow {
+            0%,100% { box-shadow: 0 6px 24px rgba(139,92,246,.4) }
+            50% { box-shadow: 0 8px 32px rgba(139,92,246,.7), 0 0 0 6px rgba(139,92,246,.1) }
+        }
+
+        .chat-toggle:hover { transform: scale(1.1) translateY(-2px) }
+        .chat-toggle.active { background: linear-gradient(135deg,#6d28d9,#4c1d95); animation: none }
+
+        .chat-notif {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 13px;
+            height: 13px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid #0b0d14;
+            animation: notif-blink 1.5s ease infinite
+        }
+
+        @keyframes notif-blink {
+            0%,100% { opacity: 1 }
+            50% { opacity: .3 }
         }
 
         .chatbot {
             position: fixed;
-            top: 50%;
-            margin-top: -220px;
-            right: 70px;
-            width: 340px;
-            max-height: 440px;
-            background: rgba(16, 18, 28, .96);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, .08);
-            border-radius: 16px;
+            bottom: 136px;
+            right: 16px;
+            width: 360px;
+            max-height: 520px;
+            background: rgba(13, 15, 26, .97);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(139, 92, 246, .2);
+            border-radius: 18px;
             z-index: 899;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             opacity: 0;
-            transform: translateY(20px) scale(.95);
+            transform: translateY(16px) scale(.96);
             pointer-events: none;
-            transition: all .3s;
-            box-shadow: 0 16px 48px rgba(0, 0, 0, .5)
+            transition: all .35s cubic-bezier(.34,1.56,.64,1);
+            box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(139,92,246,.1)
         }
 
         .chatbot.open {
@@ -1212,6 +1232,201 @@
             }
         }
 
+        /* ===== CHAT SUGGESTIONS ===== */
+        .chat-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255,255,255,.05)
+        }
+
+        .chat-chip {
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(139,92,246,.1);
+            border: 1px solid rgba(139,92,246,.2);
+            color: #a78bfa;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap
+        }
+
+        .chat-chip:hover {
+            background: rgba(139,92,246,.25);
+            transform: translateY(-1px)
+        }
+
+        .typing-indicator { display: flex; gap: 5px; padding: 4px 2px; align-items: center }
+        .typing-dot {
+            width: 7px; height: 7px;
+            background: #8b5cf6;
+            border-radius: 50%;
+            animation: tdot 1.2s ease infinite
+        }
+        .typing-dot:nth-child(2) { animation-delay: .2s }
+        .typing-dot:nth-child(3) { animation-delay: .4s }
+        @keyframes tdot {
+            0%,100% { transform: translateY(0); opacity:.4 }
+            50% { transform: translateY(-5px); opacity:1 }
+        }
+
+        /* ===== BOUNDARY PANEL ===== */
+        .boundary-panel {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 650;
+            background: rgba(13,15,26,.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139,92,246,.3);
+            border-radius: 16px;
+            padding: 14px 16px;
+            min-width: 360px;
+            box-shadow: 0 8px 32px rgba(139,92,246,.15);
+            opacity: 0;
+            transform: translateX(-50%) translateY(-10px);
+            pointer-events: none;
+            transition: all .3s
+        }
+
+        .boundary-panel.open {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+            pointer-events: all
+        }
+
+        .boundary-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        .boundary-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #a78bfa;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            flex: 1
+        }
+
+        .boundary-badge {
+            padding: 3px 10px;
+            background: rgba(139,92,246,.2);
+            border: 1px solid rgba(139,92,246,.3);
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            color: #a78bfa
+        }
+
+        .district-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px
+        }
+
+        .district-card {
+            background: rgba(255,255,255,.03);
+            border: 1px solid rgba(255,255,255,.06);
+            border-radius: 10px;
+            padding: 9px 10px;
+            transition: all .2s;
+            cursor: pointer
+        }
+
+        .district-card:hover {
+            border-color: rgba(139,92,246,.3);
+            background: rgba(139,92,246,.06);
+            transform: translateY(-2px)
+        }
+
+        .district-name {
+            font-size: 9px;
+            font-weight: 700;
+            color: #6b7080;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            margin-bottom: 2px
+        }
+
+        .district-count {
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.2
+        }
+
+        .district-bar {
+            height: 3px;
+            border-radius: 3px;
+            margin-top: 5px;
+            min-width: 4px
+        }
+
+        .btn-boundary {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            z-index: 651;
+            background: rgba(13,15,26,.9);
+            border: 1px solid rgba(139,92,246,.3);
+            color: #a78bfa
+        }
+
+        .btn-boundary:hover {
+            background: rgba(139,92,246,.2) !important;
+            border-color: rgba(139,92,246,.5) !important
+        }
+
+        /* ===== ENHANCED ROUTE PANEL ===== */
+        .route-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 10px
+        }
+
+        .route-time-badge.rush { background: rgba(239,68,68,.15); color: #f87171 }
+        .route-time-badge.normal { background: rgba(16,185,129,.15); color: #34d399 }
+        .route-time-badge.night { background: rgba(59,130,246,.15); color: #60a5fa }
+
+        .transport-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin-top: 8px
+        }
+
+        .transport-btn {
+            padding: 9px 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,.07);
+            background: rgba(255,255,255,.03);
+            color: #6b7080;
+            text-align: center;
+            font-size: 10px;
+            cursor: default;
+            transition: all .2s
+        }
+
+        .transport-btn.best {
+            border-color: rgba(139,92,246,.4);
+            background: rgba(139,92,246,.12);
+            color: #a78bfa
+        }
+
+        .transport-btn .t-icon { font-size: 20px; display: block; margin-bottom: 3px }
+        .transport-btn .t-label { font-weight: 600 }
+        .transport-btn .t-time { font-size: 9px; color: #34d399; margin-top: 2px }
+
         /* ===== RESPONSIVE ===== */
         @media(max-width:768px) {
             .sidebar {
@@ -1224,26 +1439,21 @@
                 min-width: 280px
             }
 
-            .sidebar.collapsed {
-                margin-left: -280px
-            }
+            .sidebar.collapsed { margin-left: -280px }
 
             .chatbot {
-                width: calc(100vw - 40px);
-                right: 20px
+                width: calc(100vw - 24px);
+                right: 12px;
+                bottom: 130px
             }
 
-            .search-box {
-                width: 180px
-            }
+            .boundary-panel { min-width: calc(100vw - 40px) }
 
-            .weather-widget {
-                display: none
-            }
+            .district-grid { grid-template-columns: repeat(2, 1fr) }
 
-            .coord-box {
-                display: none
-            }
+            .search-box { width: 160px }
+            .weather-widget { display: none }
+            .coord-box { display: none }
         }
     </style>
 </head>
@@ -1368,6 +1578,59 @@
                 <div class="bm-btn" data-bm="satellite" data-label="Sat"
                     style="background-image:url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/3/2/4')">
                 </div>
+            </div>
+
+            <!-- Ottawa Boundary Button -->
+            <button class="btn-icon btn-boundary" id="btn-boundary" title="Batas Wilayah Ottawa">
+                <i class="fa-solid fa-draw-polygon"></i>
+            </button>
+
+            <!-- Ottawa Boundary & District Panel -->
+            <div class="boundary-panel" id="boundary-panel">
+                <div class="boundary-panel-header">
+                    <i class="fa-solid fa-city" style="color:#a78bfa;font-size:14px"></i>
+                    <span class="boundary-title">Kota Ottawa — Analisis Distrik</span>
+                    <span class="boundary-badge" id="boundary-total">Memuat...</span>
+                    <button class="chat-close" onclick="document.getElementById('boundary-panel').classList.remove('open')" style="margin-left:6px"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="district-grid" id="district-grid"></div>
+            </div>
+
+            <!-- Route Panel -->
+            <div class="route-panel" id="route-panel">
+                <h3><i class="fa-solid fa-route" style="color:#8b5cf6"></i> Rekomendasi Rute</h3>
+                <select class="route-select" id="route-dest"><option value="">— Pilih Tujuan —</option></select>
+                <div class="route-result" id="route-result"><span style="color:#6b7080;font-size:10px">Pilih tujuan untuk melihat rekomendasi rute &amp; transportasi.</span></div>
+            </div>
+        </div>
+
+        <!-- Chatbot Toggle (fixed bottom-right) -->
+        <button class="chat-toggle" id="chat-toggle" title="Asisten GIS AI">
+            <i class="fa-solid fa-robot"></i>
+            <span class="chat-notif" id="chat-notif"></span>
+        </button>
+
+        <!-- Chatbot Window -->
+        <div class="chatbot" id="chatbot">
+            <div class="chat-header">
+                <div class="chat-header-icon"><i class="fa-solid fa-robot"></i></div>
+                <div class="chat-header-text">
+                    <h3>Asisten GIS Ottawa</h3>
+                    <span>🟢 Online &bull; AI-Powered</span>
+                </div>
+                <button class="chat-close" id="chat-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="chat-suggestions">
+                <span class="chat-chip" data-q="Berapa jumlah sekolah?">📊 Statistik</span>
+                <span class="chat-chip" data-q="Tampilkan universitas">🎓 Universitas</span>
+                <span class="chat-chip" data-q="Cari sekolah dasar">🏫 Sekolah Dasar</span>
+                <span class="chat-chip" data-q="Distrik mana paling banyak?">📍 Distrik</span>
+                <span class="chat-chip" data-q="Rekomendasi rute">🗺️ Rute</span>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Tanya tentang sekolah di Ottawa..." autocomplete="off" />
+                <button id="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
     </div>
@@ -1644,8 +1907,10 @@
                     buildDataTree();
                     buildLegend(counts);
                     if (allFeatures.length) map.fitBounds(L.geoJSON(data).getBounds());
+                    analyzeDistricts();
                 });
 
+            loadOttawaBoundary();
             setupUI();
             setInterval(updateWeather, 60000);
             updateWeather();
@@ -1830,6 +2095,16 @@
                 });
                 res.classList.add('show');
             };
+
+            // Boundary panel toggle
+            const bBtn = document.getElementById('btn-boundary');
+            if (bBtn) bBtn.onclick = () => document.getElementById('boundary-panel').classList.toggle('open');
+
+            // Close route panel on map click
+            map.on('click', () => document.getElementById('route-panel').classList.remove('open'));
+
+            setupChatbot();
+            setupRoute();
         }
 
         function updateWeather() {
@@ -1841,6 +2116,132 @@
             if (h > 6 && h < 18) { icon.className = 'fa-solid fa-sun w-icon'; icon.style.color = '#fde047'; t = 22; }
             else { icon.className = 'fa-solid fa-moon w-icon'; icon.style.color = '#93c5fd'; t = 12; }
             document.getElementById('w-temp').innerText = t + '°C';
+        }
+
+        // ===== CHATBOT =====
+        function setupChatbot() {
+            const toggle=document.getElementById('chat-toggle'), bot=document.getElementById('chatbot');
+            const closeB=document.getElementById('chat-close'), input=document.getElementById('chat-input');
+            const sendB=document.getElementById('chat-send'), msgs=document.getElementById('chat-messages');
+            if(!toggle)return;
+            toggle.onclick=()=>{ const o=bot.classList.toggle('open'); toggle.classList.toggle('active',o); document.getElementById('chat-notif').style.display='none'; };
+            closeB.onclick=()=>{ bot.classList.remove('open'); toggle.classList.remove('active'); };
+            document.querySelectorAll('.chat-chip').forEach(c=>{ c.onclick=()=>{ input.value=c.dataset.q; doSend(); }; });
+            function addMsg(html,who){ const d=document.createElement('div'); d.className='chat-msg '+who; d.innerHTML=`<div class="chat-bubble">${html}</div>`; msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight; return d; }
+            function showTyping(){ const d=addMsg(`<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`,'bot'); return d; }
+            function nlp(q){
+                const ql=q.toLowerCase();
+                if(/berapa|jumlah|total|banyak/.test(ql)){
+                    const c={}; for(let k in CATS)c[k]=0; allFeatures.forEach(f=>c[classify(f.properties)]++);
+                    return `📊 <b>Total ${allFeatures.length} fasilitas pendidikan</b><br>${Object.entries(c).filter(([,v])=>v>0).map(([k,v])=>`<span style="color:${CATS[k].color}">●</span> ${CATS[k].label}: <b>${v}</b>`).join('<br>')}`;
+                }
+                if(/distrik|wilayah|kawasan/.test(ql)){
+                    const dc={}; DISTRICTS.forEach(d=>dc[d.name]=0);
+                    allFeatures.forEach(f=>{ if(f.geometry.type!=='Point')return; const la=f.geometry.coordinates[1],ln=f.geometry.coordinates[0]; DISTRICTS.forEach(d=>{if(la>=d.lat[0]&&la<=d.lat[1]&&ln>=d.lng[0]&&ln<=d.lng[1])dc[d.name]++;}); });
+                    const top=DISTRICTS.slice().sort((a,b)=>(dc[b.name]||0)-(dc[a.name]||0))[0];
+                    return `📍 <b>Distrik Ottawa:</b><br>${DISTRICTS.map(d=>`<span style="color:${d.color}">●</span> ${d.label}: <b>${dc[d.name]||0}</b>`).join('<br>')}<br><br>🏆 Terbanyak: <b style="color:${top.color}">${top.label}</b>`;
+                }
+                const catK={kindergarten:/tk|paud|kinder/,elementary:/sd|dasar|elementary/,middle:/smp|menengah pertama/,high:/sma|smk|high/,university:/universitas|college|kuliah/};
+                for(let k in catK) if(catK[k].test(ql)||ql.includes(k)){
+                    const found=allFeatures.filter(f=>classify(f.properties)===k);
+                    return `<span style="color:${CATS[k].color}">●</span> <b>${CATS[k].label}: ${found.length} lokasi</b><br><small>${found.slice(0,5).map(f=>`• ${f.properties.name||'Unnamed'}`).join('<br>')}${found.length>5?`<br>...+${found.length-5} lainnya`:''}</small>`;
+                }
+                if(/rute|route|arah|menuju|transport/.test(ql)){
+                    document.getElementById('route-panel').classList.add('open');
+                    if(document.getElementById('route-dest').children.length<=1) allFeatures.filter(f=>f.properties.name).forEach(f=>{const o=document.createElement('option');o.value=allFeatures.indexOf(f);o.innerText=f.properties.name;document.getElementById('route-dest').appendChild(o);});
+                    return `🗺️ Panel rute telah dibuka! Pilih destinasi dari dropdown untuk melihat rekomendasi transportasi berbasis waktu.`;
+                }
+                const nameQ=ql.replace(/cari|dimana|where|find|lokasi/g,'').trim();
+                if(nameQ.length>2){
+                    const m=allFeatures.filter(f=>(f.properties.name||'').toLowerCase().includes(nameQ));
+                    if(m.length){ const idx=allFeatures.indexOf(m[0]); setTimeout(()=>focusFeature(idx),400); return `🔍 <b>${m.length} hasil</b> untuk "<b>${nameQ}</b>"<br>${m.slice(0,3).map(f=>`• ${f.properties.name}`).join('<br>')}<br><small>📍 Mengarahkan ke lokasi pertama...</small>`; }
+                    return `😕 Tidak ditemukan: "<b>${nameQ}</b>". Coba kata kunci lain.`;
+                }
+                return `👋 <b>Asisten GIS Ottawa siap membantu!</b><br>Coba tanyakan:<br>• "Berapa jumlah universitas?"<br>• "Cari [nama sekolah]"<br>• "Distrik mana paling banyak?"<br>• "Rekomendasi rute"<br>• "Tampilkan SMA"`;
+            }
+            function doSend(){ const v=input.value.trim(); if(!v)return; addMsg(v,'user'); input.value=''; const t=showTyping(); setTimeout(()=>{t.remove();addMsg(nlp(v),'bot');},650); }
+            sendB.onclick=doSend; input.onkeypress=e=>{if(e.key==='Enter')doSend();};
+            addMsg(`👋 <b>Halo!</b> Saya Asisten GIS Ottawa. Saya dapat membantu mencari sekolah, statistik distrik, dan rekomendasi rute. Gunakan chip di atas atau ketik pertanyaan Anda!`,'bot');
+        }
+
+        // ===== ROUTE PANEL =====
+        function setupRoute(){
+            const panel=document.getElementById('route-panel'), dest=document.getElementById('route-dest'), result=document.getElementById('route-result');
+            if(!panel)return;
+            window.setRouteDest=function(idx){
+                panel.classList.add('open');
+                if(dest.children.length<=1) allFeatures.filter(f=>f.properties.name).forEach(f=>{const o=document.createElement('option');o.value=allFeatures.indexOf(f);o.innerText=f.properties.name;dest.appendChild(o);});
+                dest.value=idx; dest.dispatchEvent(new Event('change'));
+            };
+            dest.onchange=()=>{
+                if(!dest.value){result.innerHTML='<span style="color:#6b7080">Pilih tujuan.</span>';return;}
+                const f=allFeatures[dest.value], name=f.properties.name||'Tujuan';
+                const h=new Date().getHours(), dist=+(Math.random()*12+0.5).toFixed(1);
+                const isRush=(h>=7&&h<=9)||(h>=16&&h<=18), isNight=h>=21||h<6;
+                const badge=isRush?`<span class="route-time-badge rush">🚦 Rush Hour (${h}:00)</span>`:isNight?`<span class="route-time-badge night">🌙 Malam Hari</span>`:`<span class="route-time-badge normal">✅ Lalu Lintas Normal</span>`;
+                const modes=[
+                    {icon:'🚶',label:'Jalan Kaki',t:Math.round(dist*12),best:dist<1.5&&!isNight},
+                    {icon:'🚲',label:'Sepeda',    t:Math.round(dist*4), best:dist>=1.5&&dist<5&&!isRush&&!isNight},
+                    {icon:'🚌',label:'Bus/Transit',t:Math.round(dist*5+8),best:isRush},
+                    {icon:'🚗',label:'Mobil/Taksi',t:Math.round(dist*(isRush?7:3)),best:isNight||dist>8}
+                ];
+                const tip=isRush?'⚠️ Rush hour: Bus transit lebih efisien dari mobil':isNight?'🌙 Malam hari: Gunakan mobil/taksi untuk keamanan':'💡 Kondisi normal: Pilih transportasi sesuai jarak Anda';
+                result.innerHTML=`${badge}<div style="font-size:11px;color:#8b8fa3;margin-bottom:8px">📍 <b style="color:#a78bfa">${name}</b> &nbsp;|&nbsp; 📏 ~${dist} km</div><div class="transport-grid">${modes.map(m=>`<div class="transport-btn${m.best?' best':''}"><span class="t-icon">${m.icon}</span><span class="t-label">${m.label}</span><span class="t-time">${m.best?'⭐ ':''}~${m.t} mnt</span></div>`).join('')}</div><p style="font-size:9px;color:#5f6578;margin-top:8px">${tip}</p>`;
+            };
+        }
+
+        // ===== DISTRICTS OF OTTAWA =====
+        const DISTRICTS = [
+            { name:'Kanata',     label:'Kanata',     lat:[45.28,45.52], lng:[-76.05,-75.82], color:'#f59e0b' },
+            { name:'Nepean',     label:'Nepean',     lat:[45.30,45.44], lng:[-75.84,-75.65], color:'#10b981' },
+            { name:'Centre',     label:'Ottawa Centre', lat:[45.38,45.46], lng:[-75.75,-75.62], color:'#8b5cf6' },
+            { name:'Orleans',    label:"Orléans",    lat:[45.40,45.52], lng:[-75.62,-75.25], color:'#3b82f6' },
+            { name:'Gloucester', label:'Gloucester', lat:[45.30,45.40], lng:[-75.68,-75.40], color:'#ec4899' },
+            { name:'Rideau',     label:'Rideau',     lat:[45.15,45.32], lng:[-75.85,-75.55], color:'#ef4444' }
+        ];
+
+        function loadOttawaBoundary() {
+            fetch('./data/clipping_boundary.geojson')
+                .then(r => r.json())
+                .then(geom => {
+                    L.geoJSON({ type:'FeatureCollection', features:[{ type:'Feature', properties:{}, geometry:geom }] }, {
+                        style:{ color:'#8b5cf6', weight:2.5, opacity:.8, fillColor:'#8b5cf6', fillOpacity:.025, dashArray:'12,7', lineCap:'round' }
+                    }).addTo(map);
+                    // Animated glow border
+                    L.geoJSON({ type:'FeatureCollection', features:[{ type:'Feature', properties:{}, geometry:geom }] }, {
+                        style:{ color:'#a78bfa', weight:1, opacity:.3, fill:false, dashArray:'4,14', lineCap:'round' }
+                    }).addTo(map);
+                });
+        }
+
+        function analyzeDistricts() {
+            const bbox = { minLat:44.96, maxLat:45.59, minLng:-76.35, maxLng:-75.08 };
+            const dc = {}; DISTRICTS.forEach(d => dc[d.name] = 0);
+            let inside = 0;
+            allFeatures.forEach(f => {
+                if (f.geometry.type !== 'Point') return;
+                const lat = f.geometry.coordinates[1], lng = f.geometry.coordinates[0];
+                if (lat >= bbox.minLat && lat <= bbox.maxLat && lng >= bbox.minLng && lng <= bbox.maxLng) inside++;
+                DISTRICTS.forEach(d => { if (lat>=d.lat[0]&&lat<=d.lat[1]&&lng>=d.lng[0]&&lng<=d.lng[1]) dc[d.name]++; });
+            });
+            buildBoundaryPanel(inside, dc);
+        }
+
+        function buildBoundaryPanel(total, dc) {
+            const el = document.getElementById('boundary-total');
+            if (el) el.innerText = total + ' lokasi teridentifikasi';
+            const grid = document.getElementById('district-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            const maxC = Math.max(...DISTRICTS.map(d => dc[d.name]||0), 1);
+            DISTRICTS.forEach(d => {
+                const c = dc[d.name]||0, pct = ((c/maxC)*100).toFixed(0);
+                const card = document.createElement('div');
+                card.className = 'district-card';
+                card.innerHTML = `<div class="district-name">${d.label}</div><div class="district-count" style="color:${d.color}">${c}</div><div class="district-bar" style="width:${pct}%;background:${d.color}"></div>`;
+                card.onclick = () => map.setView([(d.lat[0]+d.lat[1])/2,(d.lng[0]+d.lng[1])/2], 12);
+                grid.appendChild(card);
+            });
         }
 
         initSplash();
