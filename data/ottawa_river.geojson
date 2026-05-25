@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ottawa River",
+        "type": "river",
+        "waterway": "river"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-76.2, 45.45],
+          [-76.0, 45.5],
+          [-75.8, 45.38],
+          [-75.7, 45.41],
+          [-75.6, 45.45],
+          [-75.5, 45.52],
+          [-75.4, 45.55]
+        ]
+      }
+    }
+  ]
+}

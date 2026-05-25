@@ -1,0 +1,27 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Highway 417",
+        "type": "road",
+        "highway": "motorway"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-76.1, 45.28],
+          [-75.95, 45.3],
+          [-75.85, 45.32],
+          [-75.8, 45.35],
+          [-75.75, 45.38],
+          [-75.68, 45.415],
+          [-75.6, 45.41],
+          [-75.5, 45.4],
+          [-75.4, 45.35]
+        ]
+      }
+    }
+  ]
+}
